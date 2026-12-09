@@ -1,0 +1,560 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наша команда — Y2K Ретро</title>
+<style>
+  * { box-sizing: border-box; }
+  
+  /* --- ЧЁРНЫЙ ФОН --- */
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: #000; /* Чёрный фон */
+    font-family: 'Courier New', monospace; /* Пиксельный шрифт */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    perspective: 1500px;
+    image-rendering: pixelated; /* Эффект пикселей для картинок */
+  }
+
+  /* --- КОМПЬЮТЕР --- */
+  .computer {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out;
+  }
+
+  /* --- КОРПУС МОНИТОРА (Пиксельный бежевый) --- */
+  .monitor {
+    position: relative;
+    width: 800px;
+    max-width: 90%;
+    background: #e8e0d0;
+    border-radius: 10px 10px 5px 5px; /* Более угловатые углы */
+    padding: 30px 30px 60px 30px;
+    box-shadow: 
+      inset -4px -4px 10px rgba(0,0,0,0.2), /* Меньше сглаживания */
+      inset 4px 4px 10px rgba(255,255,255,0.8),
+      0 20px 50px rgba(0,0,0,0.8);
+    border: 2px solid #c0b8a8;
+    image-rendering: pixelated;
+  }
+
+  /* Подставка монитора */
+  .monitor::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 30px;
+    background: #d8d0c0;
+    border-radius: 5px; /* Угловато */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    z-index: -1;
+    border: 2px solid #c0b8a8;
+  }
+
+  /* --- ЭКРАН --- */
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    background: #2a4a3a; 
+    border-radius: 5px; /* Угловато */
+    border: 15px solid #1a1a1a;
+    box-shadow: 
+      inset 0 0 60px rgba(0,0,0,0.9),
+      0 0 20px rgba(0,255,0,0.1);
+    overflow: hidden;
+    background-image: url('fon.jpg'); /* Ваш фон */
+    background-size: cover;
+    background-position: center;
+    image-rendering: pixelated;
+  }
+  
+  .screen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom, #3a6ea5 0%, #3a6ea5 40%, #6bb856 40%, #4a9e3f 100%);
+    z-index: -1;
+  }
+
+  /* --- РАБОЧИЙ СТОЛ (иконки) --- */
+  .desktop-icons {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .desktop-icon {
+    width: 40px;
+    height: 40px;
+    background: #c0c0c0;
+    border: 2px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 2px 2px 0px #000; /* Жёсткая пиксельная тень */
+    border-radius: 0px; /* Квадратные */
+    opacity: 0.8;
+  }
+
+  /* --- ПАНЕЛЬ ЗАДАЧ --- */
+  .taskbar {
+    position: absolute;
+    bottom: 0; left: 0; width: 100%; height: 35px;
+    background: #245edb; /* Без градиента, плоский цвет */
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-top: 2px solid #4a8bf5;
+    z-index: 100;
+  }
+  .start-btn {
+    background: #3f8a2b;
+    color: white;
+    font-weight: bold;
+    font-style: italic;
+    padding: 4px 15px;
+    border-radius: 0px 15px 15px 0; /* Угловато */
+    font-size: 16px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+    text-shadow: 1px 1px 0px black;
+    cursor: default;
+    border: 2px solid #000;
+  }
+
+  /* --- КОНТЕЙНЕР ДЛЯ КАРТОЧЕК --- */
+  .carousel-stage {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: calc(100% - 35px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    z-index: 10;
+  }
+
+  /* --- КАРТОЧКА --- */
+  .member-card {
+    position: absolute;
+    width: 300px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.5) translateY(50px);
+    filter: grayscale(100%) brightness(0.5);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .member-card.active {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: grayscale(0%) brightness(1);
+    z-index: 20;
+    pointer-events: auto;
+  }
+
+  .member-card.prev,
+  .member-card.next {
+    opacity: 0.4;
+    transform: scale(0.7);
+    filter: grayscale(100%) brightness(0.4);
+    z-index: 5;
+    pointer-events: auto;
+  }
+  .member-card.prev { transform: scale(0.7) translateX(-320px) rotateY(15deg); }
+  .member-card.next { transform: scale(0.7) translateX(320px) rotateY(-15deg); }
+
+  /* --- ОКНО PAINT --- */
+  .paint-window {
+    background: #c0c0c0;
+    border: 2px solid #000;
+    box-shadow: 4px 4px 0px #000, inset -2px -2px #808080, inset 2px 2px #fff; /* Жёсткая тень */
+    padding: 2px;
+    border-radius: 0px;
+  }
+
+  .paint-titlebar {
+    background: #000080; /* Плоский цвет */
+    color: #fff;
+    font-size: 13px;
+    padding: 3px 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    border-bottom: 1px solid #000;
+  }
+
+  .paint-titlebar .buttons span {
+    display: inline-block;
+    width: 16px;
+    height: 14px;
+    background: #c0c0c0;
+    border: 1px solid #000;
+    text-align: center;
+    line-height: 12px;
+    margin-left: 2px;
+    font-size: 10px;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 1px 1px 0px #000; /* Пиксельная тень */
+    border-radius: 0px;
+  }
+
+  .paint-window img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid #000;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  .name-plate {
+    background: #c0c0c0;
+    border-top: 2px solid #808080;
+    padding: 5px;
+    text-align: center;
+    color: #000;
+    font-weight: bold;
+    font-size: 18px;
+    letter-spacing: 3px;
+    font-family: 'Courier New', monospace;
+    box-shadow: inset 2px 2px #fff;
+  }
+
+  .role-plate {
+    background: #000080;
+    color: #fff;
+    font-size: 12px;
+    padding: 3px;
+    text-align: center;
+    border-top: 1px solid #000;
+  }
+
+  /* --- НАВИГАЦИЯ --- */
+  .nav-controls {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 30px;
+    z-index: 200;
+  }
+
+  .nav-btn {
+    background: #e0e0e0;
+    color: #000;
+    border: 2px solid #000;
+    padding: 8px 30px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px #000, inset -2px -2px #808080, inset 2px 2px #fff;
+    transition: 0.1s;
+    border-radius: 0px;
+  }
+
+  .nav-btn:hover { background: #fff; color: #000080; }
+  .nav-btn:active { box-shadow: inset 2px 2px #808080; transform: translate(2px, 2px); }
+
+  /* --- ПИКСЕЛЬНАЯ КЛАВИАТУРА --- */
+  .keyboard {
+    position: relative;
+    width: 700px;
+    max-width: 85%;
+    height: 60px; /* Чуть ниже */
+    background: #e8e0d0;
+    border-radius: 5px;
+    margin-top: 15px;
+    box-shadow: 
+      inset -4px -4px 8px rgba(0,0,0,0.1),
+      inset 4px 4px 8px rgba(255,255,255,0.7),
+      0 10px 20px rgba(0,0,0,0.5);
+    border: 2px solid #c0b8a8;
+    
+    /* Рисуем пиксельные клавиши через repeating-linear-gradient */
+    background-image: 
+      repeating-linear-gradient(90deg, transparent, transparent 18px, #b0a898 18px, #b0a898 20px),
+      repeating-linear-gradient(0deg, transparent, transparent 14px, #b0a898 14px, #b0a898 16px);
+    background-size: 20px 16px;
+    background-position: center;
+  }
+
+  /* --- ПИКСЕЛЬНАЯ МЫШЬ --- */
+  .mouse {
+    position: absolute;
+    right: -60px;
+    bottom: 20px;
+    width: 40px;
+    height: 60px;
+    background: #e8e0d0;
+    border-radius: 20px 20px 5px 5px;
+    box-shadow: 
+      inset -3px -3px 6px rgba(0,0,0,0.1),
+      inset 3px 3px 6px rgba(255,255,255,0.7),
+      0 5px 15px rgba(0,0,0,0.5);
+    border: 2px solid #c0b8a8;
+  }
+  .mouse::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 15px;
+    background: #d8d0c0;
+    border-radius: 2px;
+    border: 1px solid #a0a0a0;
+  }
+
+  /* --- ЭФФЕКТ ОТКРЫТИЯ --- */
+  @keyframes openWindow {
+    0% { transform: scale(0.5) translateY(50px); opacity: 0; }
+    60% { transform: scale(1.05) translateY(-5px); opacity: 1; }
+    80% { transform: scale(0.98) translateY(0); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  .member-card.active .paint-window {
+    animation: openWindow 0.4s ease-out forwards;
+  }
+
+}
+
+/* --- АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ --- */
+@media (max-width: 768px) {
+  body {
+    /* Убираем отступы и даём экрану занять всю высоту */
+    padding: 20px 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Корпус монитора занимает почти всю ширину */
+  .monitor {
+    width: 85vw;
+    max-width: 85vw;
+    padding: 12px 12px 45px 12px;
+    border-radius: 8px;
+  }
+
+  /* Экран внутри монитора становится высоким */
+  .screen {
+    height: 50vh; 
+    border-width: 6px;
+  }
+
+  /* Карточка сотрудника занимает 90% ширины экрана */
+  .member-card {
+    width: 90vw;
+    max-width: 90vw;
+  }
+
+  /* Боковые карточки прячем за край, чтобы не мешали */
+  .member-card.prev {
+    transform: scale(0.5) translateX(-100vw) rotateY(10deg);
+    opacity: 0; /* На телефоне они не видны */
+  }
+  .member-card.next {
+    transform: scale(0.5) translateX(100vw) rotateY(-10deg);
+    opacity: 0;
+  }
+
+  /* Кнопки навигации на корпусе монитора */
+  .nav-controls {
+    bottom: 6px;
+    gap: 10px;
+  }
+  .nav-btn {
+    padding: 5px 15px;
+    font-size: 11px;
+    /* Делаем кнопки более заметными на телефоне */
+    box-shadow: 2px 2px 0px #000, inset -2px -2px #808080, inset 2px 2px #fff;
+  }
+
+  /* Прячем клавиатуру и мышь — на телефоне они только мешают */
+  .keyboard, .mouse {
+    display: none !important;
+  }
+
+  /* Панель задач делаем чуть ниже */
+  .taskbar {
+    height: 25px;
+  }
+  .start-btn {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+
+  /* Иконки на рабочем столе уменьшаем */
+  .desktop-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  
+  /* Убираем эффект наклона за мышью (на телефоне это не работает) */
+  .computer {
+    transform: none !important;
+  }
+</style>
+
+</head>
+<body>
+
+<div class="computer" id="computer">
+  
+  <!-- МОНИТОР -->
+  <div class="monitor">
+    <div class="screen">
+      
+      <!-- Иконки -->
+      <div class="desktop-icons">
+        <div class="desktop-icon">📁</div>
+        <div class="desktop-icon">🌍</div>
+        <div class="desktop-icon">🖥️</div>
+        <div class="desktop-icon">🗑️</div>
+        <div class="desktop-icon">🔍</div>
+        <div class="desktop-icon">📱</div>
+      </div>
+
+      <!-- Карточки -->
+      <div class="carousel-stage" id="stage">
+        <div class="member-card active" data-index="0">
+          <div class="paint-window">
+            <div class="paint-titlebar">
+              <span>anna.png - Paint</span>
+              <div class="buttons"><span>_</span><span>□</span><span>X</span></div>
+            </div>
+            <img src="IMG_1.jpg" alt="Анна">
+          
+          </div>
+        </div>
+
+        <div class="member-card" data-index="1">
+          <div class="paint-window">
+            <div class="paint-titlebar">
+              <span>angelina.png - Paint</span>
+              <div class="buttons"><span>_</span><span>□</span><span>X</span></div>
+            </div>
+            <img src="IMG_2.jpg" alt="Ангелина">
+            
+          </div>
+        </div>
+
+        <div class="member-card" data-index="2">
+          <div class="paint-window">
+            <div class="paint-titlebar">
+              <span>sofya.png - Paint</span>
+              <div class="buttons"><span>_</span><span>□</span><span>X</span></div>
+            </div>
+            <img src="IMG_3.jpg" alt="Софья">
+           
+          </div>
+        </div>
+
+        <div class="member-card" data-index="3">
+          <div class="paint-window">
+            <div class="paint-titlebar">
+              <span>roman.png - Paint</span>
+              <div class="buttons"><span>_</span><span>□</span><span>X</span></div>
+            </div>
+            <img src="IMG_4.jpg" alt="Роман">
+           
+          </div>
+        </div>
+      </div>
+
+      <!-- Панель задач -->
+      <div class="taskbar">
+        <div class="start-btn">Пуск</div>
+      </div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn">← Назад</button>
+      <button class="nav-btn" id="nextBtn">Вперед →</button>
+    </div>
+  </div>
+
+
+</div>
+
+<script>
+  const cards = document.querySelectorAll('.member-card');
+  const computer = document.getElementById('computer');
+  let currentIndex = 0;
+
+  function updateCarousel() {
+    cards.forEach((card, index) => {
+      card.classList.remove('active', 'prev', 'next');
+      
+      if (index === currentIndex) {
+        card.classList.add('active');
+      } else if (index === (currentIndex - 1 + cards.length) % cards.length) {
+        card.classList.add('prev');
+      } else if (index === (currentIndex + 1) % cards.length) {
+        card.classList.add('next');
+      }
+    });
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      currentIndex = parseInt(card.dataset.index);
+      updateCarousel();
+    });
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % cards.length;
+    updateCarousel();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+    updateCarousel();
+  });
+
+  // Наклон за мышью (оставил, но сделал его более резким для Y2K)
+  document.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 2;
+    const y = (e.clientY / window.innerHeight - 0.5) * 2;
+    const rotateX = -y * 2;
+    const rotateY = x * 2;
+    computer.style.transform = `perspective(1500px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+  });
+
+  updateCarousel();
+</script>
+
+</body>
+</html>
